@@ -5,21 +5,12 @@ import hmac
 import secrets
 
 MAX_PASSWORD_LENGTH = 256
-LEGACY_DEFAULT_PASSWORDS = (
-    "12345678",
-    "Flail_Calibrate_Mace_Egging_Stratus_Observant_Overstuff_Wired_Stainless_Overwrite",
-)
-BLOCKED_PASSWORDS = {
-    "12345678", "123456789", "1234567890", "123456789012", "password", "password123",
-    "password1234", "qwerty123456",
-    "Flail_Calibrate_Mace_Egging_Stratus_Observant_Overstuff_Wired_Stainless_Overwrite",
-}
 
 
 
 def hash_password(password):
-    if not isinstance(password, str) or not 12 <= len(password) <= MAX_PASSWORD_LENGTH or password in BLOCKED_PASSWORDS:
-        raise ValueError("Invalid password")
+    if not isinstance(password, str) or not 1 <= len(password) <= MAX_PASSWORD_LENGTH:
+        raise ValueError("Пароль должен содержать от 1 до 256 символов")
     salt = secrets.token_hex(16)
     derived = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=64)
 
@@ -69,4 +60,4 @@ def token_hash(token):
 
 
 
-DUMMY_HASH = hash_password("dummy-password-for-constant-time-verification")
+DUMMY_HASH = hash_password(secrets.token_urlsafe(32))

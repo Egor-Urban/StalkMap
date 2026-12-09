@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
 
-from backend.auth import BLOCKED_PASSWORDS, LEGACY_DEFAULT_PASSWORDS, hash_password, normalize_username, token_hash, verify_password
+from backend.auth import hash_password, normalize_username, token_hash, verify_password
 from backend.validation import IMAGE_TYPES, MAX_ENTRIES, MAX_PHOTOS, MAX_PHOTO_BYTES, MAX_USER_PHOTO_BYTES, check_image, validate_payload
 
 log = logging.getLogger(__name__)
@@ -196,7 +196,6 @@ class StalkDatabase:
                 if owner:
                     self.db.execute("UPDATE items SET user_id = ? WHERE user_id IS NULL", (owner[0],))
                     self.db.execute("UPDATE routes SET user_id = ? WHERE user_id IS NULL", (owner[0],))
-            self.block_legacy_defaults()
             if self.db_path != ":memory:":
                 Path(self.db_path).chmod(0o600)
                 for suffix in ["-wal", "-shm"]:
@@ -212,7 +211,6 @@ class StalkDatabase:
         additions = {
             "users": {
                 "role": "TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('admin', 'user'))",
-                "requires_password_change": "INTEGER NOT NULL DEFAULT 0",
             },
             "routes": {"user_id": "INTEGER REFERENCES users(id) ON DELETE CASCADE"},
             "items": {
@@ -251,28 +249,6 @@ class StalkDatabase:
                 self.db.execute("CREATE INDEX idx_items_bbox ON items(min_lat, max_lat, min_lon, max_lon)")
         finally:
             self.db.execute("PRAGMA foreign_keys = ON")
-
-
-    def block_legacy_defaults(self):
-        name = "block_legacy_defaults_v1"
-        if self.db.execute("SELECT 1 FROM security_migrations WHERE name = ?", (name,)).fetchone():
-            return
-        affected = []
-        for user in self.db.execute("SELECT id, password_hash FROM users").fetchall():
-            for password in LEGACY_DEFAULT_PASSWORDS:
-                if verify_password(password, user["password_hash"]):
-                    affected.append((user["id"], user["password_hash"]))
-                    break
-        with self.db:
-            self.db.execute("BEGIN IMMEDIATE")
-            if self.db.execute("SELECT 1 FROM security_migrations WHERE name = ?", (name,)).fetchone():
-                return
-            for user_id, stored_hash in affected:
-                self.db.execute("UPDATE users SET requires_password_change = 1 WHERE id = ? AND password_hash = ?", (user_id, stored_hash))
-            self.db.execute("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE requires_password_change = 1)")
-            self.db.execute("INSERT INTO security_migrations(name) VALUES (?)", (name,))
-        if affected:
-            log.warning("Legacy default passwords require a password change (%s accounts)", len(affected))
 
 
     def map_item(self, row, photos):
@@ -518,9 +494,9 @@ class StalkDatabase:
 
     @locked
     def get_user_by_id(self, user_id):
-        row = self.db.execute("SELECT id, username, role, created_at, requires_password_change FROM users WHERE id = ?", (user_id,)).fetchone()
+        row = self.db.execute("SELECT id, username, role, created_at FROM users WHERE id = ?", (user_id,)).fetchone()
         if row:
-            return {"id": row["id"], "username": row["username"], "role": row["role"], "createdAt": row["created_at"], "passwordChangeRequired": bool(row["requires_password_change"])}
+            return {"id": row["id"], "username": row["username"], "role": row["role"], "createdAt": row["created_at"]}
 
         return None
 
@@ -556,7 +532,7 @@ class StalkDatabase:
         user = self.get_user(username)
         stored_hash = user["password_hash"] if user else None
         valid = verify_password(password, stored_hash)
-        if not valid or not user or user["requires_password_change"] or password in BLOCKED_PASSWORDS:
+        if not valid or not user:
             return None
 
         return {"id": user["id"], "username": user["username"], "role": user["role"], "password_hash": user["password_hash"]}
@@ -564,8 +540,8 @@ class StalkDatabase:
 
     @locked
     def create_session(self, user_id, expected_hash=None):
-        current = self.db.execute("SELECT password_hash, requires_password_change FROM users WHERE id = ?", (user_id,)).fetchone()
-        if not current or current["requires_password_change"] or expected_hash is not None and current[0] != expected_hash:
+        current = self.db.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not current or expected_hash is not None and current[0] != expected_hash:
             return None
         token = secrets.token_hex(32)
         now = int(time.time() * 1000)
@@ -582,10 +558,10 @@ class StalkDatabase:
     def get_session(self, token):
         if not isinstance(token, str) or len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
             return None
-        row = self.db.execute("SELECT s.*, u.username, u.role, u.requires_password_change FROM sessions s JOIN users u ON u.id = s.user_id WHERE token_hash = ?", (token_hash(token),)).fetchone()
+        row = self.db.execute("SELECT s.*, u.username, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE token_hash = ?", (token_hash(token),)).fetchone()
         if not row:
             return None
-        if row["requires_password_change"] or row["expires_at"] <= time.time() * 1000:
+        if row["expires_at"] <= time.time() * 1000:
             self.delete_session(token)
 
             return None
@@ -680,7 +656,7 @@ class StalkDatabase:
             raise ValueError("User not found")
         password_hash = hash_password(password)
         with self.db:
-            self.db.execute("UPDATE users SET password_hash = ?, requires_password_change = 0 WHERE id = ?", (password_hash, user["id"]))
+            self.db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user["id"]))
             self.db.execute("DELETE FROM sessions WHERE user_id = ?", (user["id"],))
 
 

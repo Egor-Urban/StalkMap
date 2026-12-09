@@ -67,8 +67,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('admin', 'user')),
-  created_at TEXT NOT NULL,
-  requires_password_change INTEGER NOT NULL DEFAULT 0
+  created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -100,7 +99,3 @@ CREATE TABLE IF NOT EXISTS auth_limits (
 );
 
 CREATE INDEX IF NOT EXISTS idx_auth_limits_expires ON auth_limits(expires_at);
-
-CREATE TABLE IF NOT EXISTS security_migrations (
-  name TEXT PRIMARY KEY
-);

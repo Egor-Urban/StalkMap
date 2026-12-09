@@ -35,8 +35,7 @@ def run_command(db, line):
         print(HELP)
     elif command == "users":
         for user in db.list_users():
-            status = " [смените пароль]" if user["passwordChangeRequired"] else ""
-            print(f'#{user["id"]} {user["username"]} [{user["role"]}]{status}')
+            print(f'#{user["id"]} {user["username"]} [{user["role"]}]')
     elif command == "add" and len(args) >= 2:
         db.create_user(args[0], " ".join(args[1:]))
         print("Пользователь добавлен.")
