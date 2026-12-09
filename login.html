@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru" data-theme="zone">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#11110f" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Stalk Map" />
+    <title>Stalk Map — Вход</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/site_icon.png" />
+    <link rel="icon" type="image/png" href="/assets/site_icon.png" />
+    <style>
+      @font-face {
+        font-family: "Graffiti1CTT";
+        src: url("/assets/Graffiti1CTT.ttf?v=4") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Graffiti1CTT";
+        src: url("/assets/Graffiti1CTT.ttf?v=4") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --bg: #141413;
+        --panel: #1a1a18;
+        --border: rgba(240, 170, 20, 0.34);
+        --amber: #f0aa14;
+        --text: #ecece6;
+        --muted: #9b9b90;
+        --danger: #ef5b52;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        height: 100dvh;
+        color-scheme: dark;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Graffiti1CTT", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 340px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 20px 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .brand-logo {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 auto;
+        display: block;
+      }
+
+      .brand-title {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: var(--amber);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .field input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 0;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        background: #0d0d0b;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 140ms ease;
+      }
+
+      .field input:focus {
+        border-bottom-color: var(--amber);
+      }
+
+      .pass-input {
+        padding-right: 40px !important;
+      }
+
+      .toggle-pass {
+        position: absolute;
+        right: 4px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        cursor: pointer;
+        padding: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .error-box {
+        margin: 0 0 12px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--danger);
+        font-size: 13px;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 11px 14px;
+        border: 0;
+        border-radius: 0;
+        background: var(--amber);
+        color: #11110f;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: filter 120ms ease, opacity 120ms ease;
+      }
+
+      .submit-btn:hover {
+        filter: brightness(1.08);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/site_icon.png" width="24" height="24" alt="" />
+        <span class="brand-title">STALK MAP</span>
+      </div>
+
+      <div class="field">
+        <label for="username">Логин</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Пароль</label>
+        <div class="input-wrap">
+          <input
+            id="password"
+            name="password"
+            class="pass-input"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            id="toggle-pass"
+            class="toggle-pass"
+            type="button"
+            title="Показать / скрыть пароль"
+            aria-label="Показать или скрыть пароль"
+          >
+            <img id="eye-open" src="/assets/eye-open.svg" width="16" height="16" alt="" />
+            <img id="eye-closed" src="/assets/eye-closed.svg" width="16" height="16" alt="" hidden />
+          </button>
+        </div>
+      </div>
+
+      <div id="login-error" class="error-box" hidden></div>
+
+      <button id="submit-btn" class="submit-btn" type="submit">Войти</button>
+    </form>
+
+    <script nonce="__CSP_NONCE__">
+      const form = document.getElementById("login-form");
+      const username_input = document.getElementById("username");
+      const password_input = document.getElementById("password");
+      const error_box = document.getElementById("login-error");
+      const submit_button = document.getElementById("submit-btn");
+      const password_toggle = document.getElementById("toggle-pass");
+      const open_eye = document.getElementById("eye-open");
+      const closed_eye = document.getElementById("eye-closed");
+
+
+      password_toggle.addEventListener("click", () => {
+        const show_password = password_input.type === "password";
+        password_input.type = show_password ? "text" : "password";
+        open_eye.hidden = show_password;
+        closed_eye.hidden = !show_password;
+      });
+
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        error_box.hidden = true;
+        submit_button.disabled = true;
+        submit_button.textContent = "Проверка...";
+
+        try {
+          const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: username_input.value.trim(),
+              password: password_input.value,
+            }),
+          });
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            if (response.status === 429) {
+              error_box.textContent = "Слишком много попыток. Попробуйте позже.";
+            } else {
+              error_box.textContent = "Неверный логин или пароль";
+            }
+            error_box.hidden = false;
+            submit_button.disabled = false;
+            submit_button.textContent = "Войти";
+
+            return;
+          }
+
+          window.location.replace("/");
+        } catch {
+          error_box.textContent = "Нет связи с сервером";
+          error_box.hidden = false;
+          submit_button.disabled = false;
+          submit_button.textContent = "Войти";
+        }
+      });
+    </script>
+  </body>
+</html>

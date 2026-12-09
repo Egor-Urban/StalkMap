@@ -1,0 +1,81 @@
+{
+  "defaultStyle": {
+    "color": "#e04f44",
+    "width": 2.6
+  },
+  "endpoints": {
+    "start": {
+      "label": "Старт",
+      "color": "#56d17a",
+      "paths": [
+        {
+          "d": "M8 5 V19 L19 12 Z",
+          "fill": true
+        }
+      ]
+    },
+    "end": {
+      "label": "Конец",
+      "color": "#ef5b52",
+      "paths": [
+        {
+          "d": "M7 20 V4",
+          "stroke": true,
+          "strokeWidth": 2.2
+        },
+        {
+          "d": "M7 4.5 L18.5 8.5 L7 12.5 Z",
+          "fill": true
+        }
+      ]
+    },
+    "waypoint": {
+      "color": "#eceae4",
+      "radius": 3.5
+    }
+  },
+  "segmentTypes": [
+    {
+      "id": "default",
+      "name": "Обычный",
+      "color": "#e04f44",
+      "dash": []
+    },
+    {
+      "id": "forest",
+      "name": "Лесной",
+      "color": "#45b868",
+      "dash": [
+        10,
+        5
+      ]
+    },
+    {
+      "id": "field",
+      "name": "Полевой",
+      "color": "#e0be4c",
+      "dash": [
+        14,
+        4
+      ]
+    },
+    {
+      "id": "swamp",
+      "name": "Болотистый",
+      "color": "#52a8d4",
+      "dash": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "hard",
+      "name": "Затруднённый",
+      "color": "#ff9f1c",
+      "dash": [
+        3,
+        4
+      ]
+    }
+  ]
+}

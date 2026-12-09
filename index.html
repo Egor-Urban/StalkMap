@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru" data-theme="zone">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#11110f" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Stalk Map" />
+    <meta name="description" content="Stalk Map — лёгкая тактическая карта на базе OpenStreetMap" />
+    <title>Stalk Map</title>
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/site_icon.png" />
+    <link rel="icon" type="image/png" href="/assets/site_icon.png" />
+    <link rel="stylesheet" href="./src/styles.css?v=4" />
+  </head>
+  <body>
+    <main id="map-shell" class="map-shell">
+      <canvas
+        id="map-canvas"
+        tabindex="0"
+        aria-label="Интерактивная карта Stalk Map"
+      ></canvas>
+
+      <canvas id="vector-canvas" aria-hidden="true"></canvas>
+
+      <div id="markers-layer" class="markers-layer" aria-label="Объекты на карте"></div>
+
+      <div class="reticle" aria-hidden="true"></div>
+
+      <header class="hud-top-left" data-map-ui="1">
+        <button
+          id="hud-coords"
+          class="hud-pill hud-coords"
+          type="button"
+          title="Нажмите, чтобы скопировать координаты"
+        >
+          <span class="hud-brand">STALK MAP</span>
+          <span class="hud-sep" aria-hidden="true">/</span>
+          <span id="coords-text" class="mono">55.75580, 37.61730</span>
+          <span id="zoom-text" class="hud-zoom mono">Z8.5</span>
+        </button>
+
+        <div class="hud-top-actions">
+          <div id="search-box" class="search-box">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="14" height="14" aria-hidden="true">
+                <use href="/assets/ui-icons.svg#icon-search" />
+              </svg>
+              <input
+                id="search-input"
+                class="search-input"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Поиск"
+                aria-label="Поиск"
+              />
+              <button
+                id="search-clear"
+                class="search-clear"
+                type="button"
+                aria-label="Очистить поиск"
+                hidden
+              >
+                &times;
+              </button>
+            </div>
+            <div id="search-results" class="search-results" role="listbox" hidden></div>
+          </div>
+
+          <button
+            id="btn-undo"
+            class="hud-pill filter-btn"
+            type="button"
+            disabled
+            aria-label="Отменить действие"
+            title="Назад (Ctrl+Z)"
+          >
+            <svg width="14" height="14" aria-hidden="true">
+              <use href="/assets/ui-icons.svg#icon-undo" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-redo"
+            class="hud-pill filter-btn"
+            type="button"
+            disabled
+            aria-label="Повторить действие"
+            title="Вперёд (Ctrl+Shift+Z)"
+          >
+            <svg width="14" height="14" aria-hidden="true">
+              <use href="/assets/ui-icons.svg#icon-redo" />
+            </svg>
+          </button>
+
+          <div id="filter-wrap" class="filter-wrap">
+            <button
+              id="btn-filters"
+              class="hud-pill filter-btn"
+              type="button"
+              aria-expanded="false"
+              aria-label="Фильтры карты"
+              title="Фильтры"
+            >
+              <svg width="14" height="14" aria-hidden="true">
+                <use href="/assets/ui-icons.svg#icon-filter" />
+              </svg>
+              <span class="filter-btn-label">Фильтры</span>
+              <span id="filter-dot" class="filter-active-dot" hidden></span>
+            </button>
+            <div id="filter-popover" class="filter-popover" hidden></div>
+          </div>
+
+          <select
+            id="admin-user-select"
+            class="hud-pill admin-user-select"
+            hidden
+            aria-label="Переключение карты пользователя"
+            title="Карта пользователя (Админ)"
+          ></select>
+
+          <button
+            id="btn-logout"
+            class="hud-pill filter-btn"
+            type="button"
+            aria-label="Выйти из аккаунта"
+            title="Выйти"
+          >
+            <svg width="14" height="14" aria-hidden="true">
+              <use href="/assets/ui-icons.svg#icon-logout" />
+            </svg>
+            <span class="filter-btn-label">Выйти</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="draw-bar" class="draw-bar" data-map-ui="1" hidden>
+        <div class="draw-bar-info">
+          <span class="draw-bar-title">ТЕРРИТОРИЯ</span>
+          <span id="draw-count" class="mono draw-bar-count">Точек: 0</span>
+        </div>
+        <div class="draw-bar-actions">
+          <button id="btn-draw-undo" type="button" class="draw-btn">Назад</button>
+          <button id="btn-draw-finish" type="button" class="draw-btn draw-btn-primary" disabled>Готово</button>
+          <button id="btn-draw-cancel" type="button" class="draw-btn draw-btn-ghost">Отмена</button>
+        </div>
+      </div>
+
+      <div id="route-bar" class="draw-bar route-bar" data-map-ui="1" hidden>
+        <div class="route-bar-top">
+          <div class="draw-bar-info">
+            <span id="route-bar-title" class="draw-bar-title">МАРШРУТ</span>
+            <span id="route-bar-hint" class="mono draw-bar-count">Кликайте по карте · ПКМ — конец</span>
+          </div>
+          <div class="draw-bar-actions">
+            <button id="btn-route-undo" type="button" class="draw-btn">Назад</button>
+            <button id="btn-route-finish" type="button" class="draw-btn draw-btn-primary" disabled>Готово</button>
+            <button id="btn-route-cancel" type="button" class="draw-btn draw-btn-ghost">Отмена</button>
+          </div>
+        </div>
+        <div id="route-seg-types" class="route-seg-types" hidden></div>
+      </div>
+
+      <div id="map-context-menu" class="map-context-menu" data-map-ui="1" hidden>
+        <div id="ctx-coords" class="ctx-coords mono"></div>
+        <button id="ctx-create-object" type="button" class="ctx-btn">
+          <span class="ctx-diamond"></span>
+          Создать объект
+        </button>
+        <button id="ctx-create-mark" type="button" class="ctx-btn">
+          <span class="ctx-mark"></span>
+          Создать метку
+        </button>
+        <button id="ctx-create-territory" type="button" class="ctx-btn">
+          <span class="ctx-poly"></span>
+          Создать территорию
+        </button>
+        <button id="ctx-route-start" type="button" class="ctx-btn">
+          <span class="ctx-route-start"></span>
+          Маршрут старт
+        </button>
+      </div>
+
+      <section
+        id="popup-card"
+        class="popup-card"
+        data-map-ui="1"
+        aria-live="polite"
+        hidden
+      ></section>
+
+      <aside class="hud-controls" data-map-ui="1" aria-label="Управление картой">
+        <div class="control-group">
+          <button
+            id="btn-zoom-in"
+            class="ctrl-btn"
+            type="button"
+            aria-label="Приблизить"
+            title="Приблизить (+)"
+          >
+            +
+          </button>
+          <button
+            id="btn-zoom-out"
+            class="ctrl-btn"
+            type="button"
+            aria-label="Отдалить"
+            title="Отдалить (-)"
+          >
+            &minus;
+          </button>
+        </div>
+
+        <button
+          id="btn-locate"
+          class="ctrl-btn"
+          type="button"
+          data-state="idle"
+          aria-label="Моё местоположение"
+          title="Моё местоположение (GPS)"
+        >
+          <svg width="18" height="18" aria-hidden="true">
+            <use href="/assets/ui-icons.svg#icon-locate" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-satellite"
+          class="ctrl-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Переключить спутниковый слой"
+          title="Спутник (Esri World Imagery)"
+        >
+          <svg width="17" height="17" aria-hidden="true">
+            <use href="/assets/ui-icons.svg#icon-layers" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-theme"
+          class="ctrl-btn"
+          type="button"
+          aria-pressed="true"
+          aria-label="Переключить стиль карты"
+          title="Стиль карты: Зона / Стандартный OSM"
+        >
+          <svg width="17" height="17" aria-hidden="true">
+            <use href="/assets/ui-icons.svg#icon-theme" />
+          </svg>
+        </button>
+      </aside>
+
+      <footer class="hud-bottom-left" data-map-ui="1">
+        <div class="scale-box" aria-hidden="true">
+          <div id="scale-line" class="scale-line"></div>
+          <span id="scale-text" class="mono">1 km</span>
+        </div>
+        <div class="map-credits">
+          <a
+            id="map-attr"
+            class="osm-attr"
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            &copy; OpenStreetMap
+          </a>
+          <span class="osm-attr">Developed By Egor Urban</span>
+          <span class="osm-attr">Powered by SatCDN</span>
+        </div>
+      </footer>
+
+      <div id="item-modal" class="item-modal" data-map-ui="1" hidden></div>
+
+      <div id="hud-toast" class="hud-toast" data-map-ui="1" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
